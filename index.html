@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小轩 · 王胜 | 深圳DYG 现役打野</title>
+<style>
+  :root {
+    --bg: #090a0f;
+    --card: #141621;
+    --card-hover: #1b1e2d;
+    --orange: #ff6b00;
+    --cyan: #25b6ff;
+    --white: #f5f6fa;
+    --grey: #8f93a3;
+    --grey-light: #c2c6d4;
+    --border: rgba(255, 255, 255, 0.08);
+    --radius: 16px;
+    --font: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: var(--font);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--orange); color: #000; }
+
+  /* 背景氛围 */
+  .ambient {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 45% at 80% 8%, rgba(37, 182, 255, 0.10), transparent 60%),
+      radial-gradient(ellipse 55% 40% at 12% 85%, rgba(255, 107, 0, 0.08), transparent 60%);
+  }
+
+  /* 导航 */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6vw;
+    height: 64px;
+    background: rgba(9, 10, 15, 0.78);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .nav-brand .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 12px var(--cyan);
+  }
+  .nav-links {
+    display: flex;
+    gap: 26px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--grey-light);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--cyan); }
+  .nav-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--white);
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 768px) {
+    .nav-links {
+      position: fixed;
+      top: 64px; left: 0; right: 0;
+      flex-direction: column;
+      background: rgba(9, 10, 15, 0.97);
+      padding: 24px 6vw;
+      gap: 18px;
+      border-bottom: 1px solid var(--border);
+      transform: translateY(-130%);
+      transition: transform .3s ease;
+    }
+    .nav-links.open { transform: translateY(0); }
+    .nav-toggle { display: block; }
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 110px 6vw 70px;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 20px;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 28px; height: 2px;
+    background: var(--cyan);
+  }
+  .hero h1 {
+    font-size: clamp(54px, 9vw, 112px);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 12px;
+  }
+  .hero h1 .id {
+    display: block;
+    background: linear-gradient(135deg, #fff 25%, var(--cyan) 65%, var(--orange) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-size: clamp(16px, 2vw, 21px);
+    color: var(--grey-light);
+    margin-top: 14px;
+    max-width: 540px;
+    line-height: 1.75;
+  }
+  .hero-sub strong { color: var(--white); }
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+  .meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 15px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 13px;
+    color: var(--grey-light);
+  }
+  .meta-pill .accent { color: var(--cyan); font-weight: 700; }
+  .hero-status {
+    margin-top: 32px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    background: rgba(37, 182, 255, 0.08);
+    border: 1px solid rgba(37, 182, 255, 0.28);
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--cyan);
+    font-weight: 600;
+    width: fit-content;
+  }
+  .hero-status .pulse {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--cyan);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(37,182,255,.4); }
+    50% { opacity: 0.55; box-shadow: 0 0 0 7px transparent; }
+  }
+
+  /* Hero 右侧定妆照 */
+  .hero-photo {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: #2a2c33;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(37,182,255,0.12) inset;
+    cursor: zoom-in;
+  }
+  .hero-photo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(9,10,15,0.88) 100%);
+    z-index: 1;
+    pointer-events: none;
+  }
+  .hero-photo img {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    transition: transform .5s ease;
+  }
+  .hero-photo:hover img { transform: scale(1.03); }
+  .photo-caption {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    z-index: 2;
+    padding: 16px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--grey-light);
+  }
+  .photo-caption strong { color: var(--white); font-size: 14px; }
+
+  @media (max-width: 860px) {
+    .hero {
+      grid-template-columns: 1fr;
+      padding-top: 96px;
+    }
+    .hero-photo { max-width: 360px; margin: 0 auto; }
+  }
+
+  /* Sections */
+  section {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 90px 6vw;
+  }
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+  .section-title {
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 40px;
+    line-height: 1.15;
+  }
+  .section-title span { color: var(--cyan); }
+
+  /* 照片画廊 Bento */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 16px;
+  }
+  .g-item {
+    position: relative;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--card);
+    cursor: zoom-in;
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity .6s ease, transform .6s ease, border-color .25s;
+  }
+  .g-item.visible { opacity: 1; transform: translateY(0); }
+  .g-item:hover { border-color: rgba(37, 182, 255, 0.55); }
+
+  .g-item img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transition: transform .55s ease;
+  }
+  .g-item:hover img { transform: scale(1.04); }
+
+  .g-item .g-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 52%, rgba(9,10,15,0.92) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 18px 20px;
+    pointer-events: none;
+  }
+  .g-badge {
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    background: rgba(37, 182, 255, 0.18);
+    border: 1px solid rgba(37, 182, 255, 0.45);
+    color: var(--cyan);
+    margin-bottom: 8px;
+    width: fit-content;
+  }
+  .g-badge.orange {
+    background: rgba(255, 107, 0, 0.18);
+    border-color: rgba(255, 107, 0, 0.5);
+    color: var(--orange);
+  }
+  .g-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--white);
+  }
+  .g-desc {
+    font-size: 12px;
+    color: var(--grey-light);
+    margin-top: 2px;
+  }
+
+  .g-wide { grid-column: span 12; aspect-ratio: 21 / 9; }
+  .g-half { grid-column: span 6; aspect-ratio: 16 / 10; }
+  .g-third { grid-column: span 4; aspect-ratio: 4 / 5; }
+
+  @media (max-width: 768px) {
+    .g-half, .g-third { grid-column: span 12; aspect-ratio: 16 / 10; }
+    .g-wide { aspect-ratio: 16 / 10; }
+  }
+
+  /* 时间线 */
+  .timeline {
+    position: relative;
+    padding-left: 36px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 7px; top: 8px; bottom: 8px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--cyan), var(--orange) 60%, var(--border) 95%);
+  }
+  .tl-item {
+    position: relative;
+    padding-bottom: 40px;
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .tl-item.visible { opacity: 1; transform: translateY(0); }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: -36px; top: 6px;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 3px solid var(--cyan);
+    box-shadow: 0 0 0 4px rgba(37, 182, 255, 0.14);
+  }
+  .tl-item.current::before {
+    background: var(--cyan);
+    border-color: var(--cyan);
+    box-shadow: 0 0 16px rgba(37, 182, 255, 0.55);
+  }
+  .tl-date {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+    margin-bottom: 5px;
+  }
+  .tl-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  .tl-desc {
+    font-size: 14px;
+    color: var(--grey-light);
+    max-width: 620px;
+    line-height: 1.75;
+  }
+
+  /* 数据卡 */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px 22px;
+    transition: border-color .25s, transform .25s, background .25s;
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  .stat-card.visible { opacity: 1; transform: translateY(0); }
+  .stat-card:hover {
+    border-color: rgba(37, 182, 255, 0.45);
+    background: var(--card-hover);
+    transform: translateY(-3px);
+  }
+  .stat-num {
+    font-size: clamp(34px, 4.5vw, 46px);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--cyan);
+    margin-bottom: 8px;
+  }
+  .stat-num small {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--grey);
+    margin-left: 2px;
+  }
+  .stat-label {
+    font-size: 13px;
+    color: var(--grey-light);
+    line-height: 1.55;
+  }
+  .stat-label strong { color: var(--white); }
+
+  /* 高光时刻 */
+  .highlight-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 18px;
+  }
+  .hl-card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 30px 26px;
+    overflow: hidden;
+    transition: border-color .25s, transform .25s;
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  .hl-card.visible { opacity: 1; transform: translateY(0); }
+  .hl-card:hover {
+    border-color: rgba(255, 107, 0, 0.5);
+    transform: translateY(-4px);
+  }
+  .hl-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--orange), var(--cyan));
+    opacity: 0;
+    transition: opacity .25s;
+  }
+  .hl-card:hover::before { opacity: 1; }
+  .hl-icon { font-size: 26px; margin-bottom: 14px; display: block; }
+  .hl-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .hl-desc { font-size: 14px; color: var(--grey-light); line-height: 1.75; }
+  .hl-desc strong { color: var(--orange); font-weight: 600; }
+
+  /* 英雄池 */
+  .hero-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .hero-chip {
+    padding: 10px 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--grey-light);
+    transition: all .2s;
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  .hero-chip.visible { opacity: 1; transform: translateY(0); }
+  .hero-chip:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(37, 182, 255, 0.07);
+  }
+  .hero-chip.core {
+    border-color: rgba(37, 182, 255, 0.45);
+    color: var(--cyan);
+    background: rgba(37, 182, 255, 0.07);
+  }
+  .hero-chip.core::after {
+    content: ' · 核心';
+    font-size: 10px;
+    opacity: 0.75;
+    font-weight: 500;
+  }
+
+  /* 现役状态卡 */
+  .active-box {
+    background: linear-gradient(135deg, var(--card) 0%, rgba(37, 182, 255, 0.06) 100%);
+    border: 1px solid rgba(37, 182, 255, 0.25);
+    border-radius: var(--radius);
+    padding: clamp(34px, 6vw, 60px);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .active-box::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(37, 182, 255, 0.16), transparent 70%);
+    pointer-events: none;
+  }
+  .active-date {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .active-box h3 {
+    font-size: clamp(22px, 3.4vw, 32px);
+    font-weight: 800;
+    margin-bottom: 16px;
+  }
+  .active-box p {
+    font-size: 15px;
+    color: var(--grey-light);
+    max-width: 620px;
+    margin: 0 auto 10px;
+    line-height: 1.8;
+  }
+  .active-box .tag {
+    display: inline-block;
+    margin-top: 24px;
+    padding: 10px 28px;
+    border: 1px solid rgba(37, 182, 255, 0.4);
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--cyan);
+    letter-spacing: 0.06em;
+  }
+
+  /* 页脚 */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 44px 6vw 54px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--grey);
+    line-height: 1.8;
+  }
+
+  /* 灯箱 */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: rgba(5, 6, 10, 0.94);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    cursor: zoom-out;
+  }
+  .lightbox.show { display: flex; }
+  .lightbox img {
+    max-width: 94vw;
+    max-height: 90vh;
+    border-radius: 12px;
+    box-shadow: 0 20px 80px rgba(0,0,0,0.8);
+    object-fit: contain;
+  }
+  .lightbox-close {
+    position: fixed;
+    top: 20px; right: 24px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+  }
+
+  /* 滚动显现 */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="ambient"></div>
+
+<!-- 导航 -->
+<nav>
+  <a href="#" class="nav-brand"><span class="dot"></span> 小轩 · XIAOXUAN</a>
+  <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+  <ul class="nav-links">
+    <li><a href="#gallery" onclick="document.querySelector('.nav-links').classList.remove('open')">图集</a></li>
+    <li><a href="#career" onclick="document.querySelector('.nav-links').classList.remove('open')">职业生涯</a></li>
+    <li><a href="#stats" onclick="document.querySelector('.nav-links').classList.remove('open')">数据</a></li>
+    <li><a href="#highlights" onclick="document.querySelector('.nav-links').classList.remove('open')">高光</a></li>
+    <li><a href="#pool" onclick="document.querySelector('.nav-links').classList.remove('open')">英雄池</a></li>
+    <li><a href="#active" onclick="document.querySelector('.nav-links').classList.remove('open')">现役</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<header class="hero">
+  <div>
+    <div class="hero-tag">KPL · 深圳DYG · 现役打野</div>
+    <h1>
+      小轩
+      <span class="id">王胜</span>
+    </h1>
+    <p class="hero-sub">
+      野核选手，<strong>镜</strong>、<strong>裴擒虎</strong>、<strong>橘右京</strong>、<strong>大司命</strong>的节奏掌控者。
+      从狼队挑杯亚军到DYG野区核心，用操作在峡谷留下自己的名字。
+    </p>
+    <div class="hero-meta">
+      <span class="meta-pill">📍 打野 · Jungler</span>
+      <span class="meta-pill">🎂 2005.02.24</span>
+      <span class="meta-pill">🏆 <span class="accent">2024 挑战者杯亚军</span></span>
+      <span class="meta-pill">⭐ <span class="accent">2026 春季赛第五周最佳打野</span></span>
+    </div>
+    <div class="hero-status">
+      <span class="pulse"></span>
+      现役 · 深圳DYG 打野 · 2026年度总决赛登场
+    </div>
+  </div>
+
+  <!-- 图4：定妆照作为首屏主视觉 -->
+  <div class="hero-photo" onclick="openLightbox('xiaoxuan-4.jpg')">
+    <img src="xiaoxuan-4.jpg" alt="小轩 王胜 深圳DYG 定妆照" onerror="this.src='https://placehold.co/600x900/1b1e2d/25b6ff?text=xiaoxuan-4.jpg'">
+    <div class="photo-caption">
+      <div>
+        <strong>小轩（王胜）</strong><br>
+        深圳DYG 官方定妆照
+      </div>
+      <span>点击放大 🔍</span>
+    </div>
+  </div>
+</header>
+
+<!-- 图集 -->
+<section id="gallery">
+  <div class="section-label">Photo Gallery</div>
+  <h2 class="section-title">选手<span>图集</span></h2>
+
+  <div class="gallery-grid">
+    <!-- 图1：年度总决赛大屏（宽幅） -->
+    <div class="g-item g-wide reveal" onclick="openLightbox('xiaoxuan-1.jpg')">
+      <img src="xiaoxuan-1.jpg" alt="2026年度总决赛 第一滴血 大屏" onerror="this.src='https://placehold.co/1200x520/141621/25b6ff?text=xiaoxuan-1.jpg'">
+      <div class="g-overlay">
+        <span class="g-badge orange">KPL GRAND FINALS 2026</span>
+        <div class="g-title">年度总决赛 · 第一滴血（First Blood）</div>
+        <div class="g-desc">大屏亮起“一血”时刻，小轩（王胜）亮相年度总决赛舞台</div>
+      </div>
+    </div>
+
+    <!-- 图2：舞台采访 -->
+    <div class="g-item g-half reveal" onclick="openLightbox('xiaoxuan-2.jpg')">
+      <img src="xiaoxuan-2.jpg" alt="小轩舞台采访" onerror="this.src='https://placehold.co/800x500/141621/25b6ff?text=xiaoxuan-2.jpg'">
+      <div class="g-overlay">
+        <span class="g-badge">STAGE INTERVIEW</span>
+        <div class="g-title">舞台采访时刻</div>
+        <div class="g-desc">奖杯旁手握麦克风，少年从容发言</div>
+      </div>
+    </div>
+
+    <!-- 图3：赛场戴耳机 -->
+    <div class="g-item g-half reveal" onclick="openLightbox('xiaoxuan-3.jpg')">
+      <img src="xiaoxuan-3.jpg" alt="小轩赛场对战" onerror="this.src='https://placehold.co/800x500/141621/25b6ff?text=xiaoxuan-3.jpg'">
+      <div class="g-overlay">
+        <span class="g-badge">IN-GAME FOCUS</span>
+        <div class="g-title">赛场专注瞬间</div>
+        <div class="g-desc">戴上耳机，进入野区节奏</div>
+      </div>
+    </div>
+
+    <!-- 图4：定妆照横卡补充 -->
+    <div class="g-item g-third reveal" onclick="openLightbox('xiaoxuan-4.jpg')">
+      <img src="xiaoxuan-4.jpg" alt="小轩 DYG 定妆照" onerror="this.src='https://placehold.co/600x750/141621/25b6ff?text=xiaoxuan-4.jpg'">
+      <div class="g-overlay">
+        <span class="g-badge">OFFICIAL PORTRAIT</span>
+        <div class="g-title">深圳DYG 定妆照</div>
+        <div class="g-desc">黑蓝白队服 · 现役打野</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 职业生涯 -->
+<section id="career">
+  <div class="section-label">Career Path</div>
+  <h2 class="section-title">职业<span>生涯</span></h2>
+  <div class="timeline">
+    <div class="tl-item reveal">
+      <div class="tl-date">2024.01 — 2024.06</div>
+      <div class="tl-title">杭州 LGD.NBW</div>
+      <div class="tl-desc">入选2024KPL春季赛大名单，职业旅程从这里开始。</div>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-date">2024.06 — 2025.01</div>
+      <div class="tl-title">重庆狼队</div>
+      <div class="tl-desc">转会狼队后担任首发打野，2024挑战者杯一路打进决赛，随队获得<strong style="color:var(--orange)">亚军</strong>。镜在高地的极限操作成为出圈名场面。</div>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-date">2025.01 — 2025.07</div>
+      <div class="tl-title">深圳 DYG</div>
+      <div class="tl-desc">正式转会深圳DYG。凭借镜的<strong style="color:var(--orange)">伪五杀</strong>一战坐稳主力，成为队伍野区核心。</div>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-date">2025.07 — 2025.10</div>
+      <div class="tl-title">XYG（租借）</div>
+      <div class="tl-desc">以租借形式加入XYG电子竞技俱乐部，继续积累赛场经验。</div>
+    </div>
+    <div class="tl-item current reveal">
+      <div class="tl-date">2025.10 — 至今</div>
+      <div class="tl-title">深圳 DYG · 现役打野</div>
+      <div class="tl-desc">回归DYG并持续担任打野位，2026KPL春季赛打出高光赛季，帮助队伍时隔五年重回六强；2026年度总决赛登上大屏拿下“第一滴血”，目前仍在役。</div>
+    </div>
+  </div>
+</section>
+
+<!-- 数据 -->
+<section id="stats">
+  <div class="section-label">By The Numbers</div>
+  <h2 class="section-title">关键<span>数据</span></h2>
+  <div class="stats-grid">
+    <div class="stat-card reveal">
+      <div class="stat-num">6405</div>
+      <div class="stat-label"><strong>分均伤害</strong><br>2026春季赛第五周 · S组打野位第一</div>
+    </div>
+    <div class="stat-card reveal">
+      <div class="stat-num">26<small>%</small></div>
+      <div class="stat-label"><strong>伤害占比</strong><br>同周S组打野位第一</div>
+    </div>
+    <div class="stat-card reveal">
+      <div class="stat-num">791</div>
+      <div class="stat-label"><strong>分均经济</strong><br>同周S组打野位第一</div>
+    </div>
+    <div class="stat-card reveal">
+      <div class="stat-num">100<small>局</small></div>
+      <div class="stat-label"><strong>累计局数里程碑</strong><br>2026.02.13 对阵广州TTG达成</div>
+    </div>
+    <div class="stat-card reveal">
+      <div class="stat-num">$58,640</div>
+      <div class="stat-label"><strong>生涯总奖金</strong><br>Liquipedia 记录</div>
+    </div>
+    <div class="stat-card reveal">
+      <div class="stat-num">121<small>段</small></div>
+      <div class="stat-label"><strong>打野位段位</strong><br>公开资料记录</div>
+    </div>
+  </div>
+</section>
+
+<!-- 高光时刻 -->
+<section id="highlights">
+  <div class="section-label">Signature Moments</div>
+  <h2 class="section-title">高光<span>时刻</span></h2>
+  <div class="highlight-grid">
+    <div class="hl-card reveal">
+      <span class="hl-icon">🗡️</span>
+      <div class="hl-title">镜 · 伪五杀</div>
+      <div class="hl-desc">2025年转会深圳DYG后，在对阵西安WE的比赛中，小轩的镜打出<strong>伪五杀</strong>，彻底站稳首发。镜的高地极限操作早在狼队时期就已出圈。</div>
+    </div>
+    <div class="hl-card reveal">
+      <span class="hl-icon">🐉</span>
+      <div class="hl-title">大司命 · 抢龙MVP</div>
+      <div class="hl-desc">2026KPL春季赛对阵桐乡情久，小轩大司命<strong>28.8%输出 + 36.7%承伤</strong>，23分钟龙坑抢下风暴龙王，带队翻盘斩获MVP，并入选当周<strong>最佳阵容</strong>。</div>
+    </div>
+    <div class="hl-card reveal">
+      <span class="hl-icon">⚡</span>
+      <div class="hl-title">杨戬 · 逆转乾坤</div>
+      <div class="hl-desc">2026春季赛对阵广州TTG，小轩杨戬一技能二段击杀敌方镜拿到一血，随后反打开到三人，配合队友打出1换4，帮助DYG抢到赛点，最终<strong>4:2</strong>拿下比赛。</div>
+    </div>
+    <div class="hl-card reveal">
+      <span class="hl-icon">🏆</span>
+      <div class="hl-title">年度总决赛 · 第一滴血</div>
+      <div class="hl-desc">2026 KPL 年度总决赛舞台，大屏亮起<strong>“一血 FIRST BLOOD”</strong>，小轩（王胜）以DYG打野身份登场，继续在最高舞台书写自己的名字。</div>
+    </div>
+  </div>
+</section>
+
+<!-- 英雄池 -->
+<section id="pool">
+  <div class="section-label">Hero Pool</div>
+  <h2 class="section-title">英雄<span>池</span></h2>
+  <p style="color:var(--grey-light); font-size:14px; margin-bottom:26px; max-width:620px;">
+    以进攻型野核为主，前期控节奏、团战进场能力强。
+  </p>
+  <div class="hero-pool">
+    <span class="hero-chip core reveal">镜</span>
+    <span class="hero-chip core reveal">裴擒虎</span>
+    <span class="hero-chip core reveal">橘右京</span>
+    <span class="hero-chip core reveal">大司命</span>
+    <span class="hero-chip reveal">铠</span>
+    <span class="hero-chip reveal">杨戬</span>
+    <span class="hero-chip reveal">元流之子(坦克)</span>
+    <span class="hero-chip reveal">阿古朵</span>
+    <span class="hero-chip reveal">梦奇</span>
+    <span class="hero-chip reveal">夏侯惇</span>
+    <span class="hero-chip reveal">典韦</span>
+    <span class="hero-chip reveal">娜可露露</span>
+  </div>
+</section>
+
+<!-- 现役状态 -->
+<section id="active">
+  <div class="active-box reveal">
+    <div class="active-date">ACTIVE · 深圳DYG 现役打野</div>
+    <h3>王胜（ID：小轩）</h3>
+    <p>目前仍效力于<strong style="color:var(--white)">深圳DYG电子竞技俱乐部</strong>，担任打野位。2026年度总决赛登上舞台大屏拿下“第一滴血”，2027KPL春季赛大名单在列。</p>
+    <p>从LGD.NBW到狼队，从狼队到DYG，再从DYG到XYG，最后回归DYG——他的职业生涯仍在继续。</p>
+    <span class="tag">故事未完，继续向前</span>
+  </div>
+</section>
+
+<footer>
+  <p>小轩 · 王胜 | 深圳DYG 现役打野</p>
+  <p style="margin-top:6px;">本站为非官方粉丝向个人展示页面，资料来源于公开赛事报道与俱乐部官方信息。</p>
+</footer>
+
+<!-- 灯箱 -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">×</button>
+  <img id="lightbox-img" src="" alt="预览大图">
+</div>
+
+<script>
+  // 滚动显现
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal, .tl-item, .stat-card, .hl-card, .hero-chip, .g-item').forEach(el => {
+    observer.observe(el);
+  });
+
+  // 导航高亮
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(sec => {
+      const top = sec.offsetTop - 120;
+      if (window.scrollY >= top) current = sec.getAttribute('id');
+    });
+    navLinks.forEach(link => {
+      link.style.color = link.getAttribute('href') === '#' + current ? 'var(--cyan)' : '';
+    });
+  }, { passive: true });
+
+  // 灯箱
+  function openLightbox(src) {
+    document.getElementById('lightbox-img').src = src;
+    document.getElementById('lightbox').classList.add('show');
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('show');
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeLightbox();
+  });
+</script>
+
+</body>
+</html>
